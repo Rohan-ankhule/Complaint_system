@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Complaint Management System | ICEM Parandwadi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">ICEM</div>
+        <div>
+          <h1>Student Complaint Management System</h1>
+          <p class="subtitle">Indira College of Engineering &amp; Management, Parandwadi</p>
+        </div>
+      </div>
+      <div id="user-bar" class="user-bar hidden">
+        <span id="user-badge" class="user-badge"></span>
+        <button id="logout-btn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Auth View -->
+    <section id="auth-view" class="auth-layout">
+      <div class="card auth-card">
+        <div class="tabs" role="tablist">
+          <button id="tab-login" class="tab active" type="button" data-tab="login">Login</button>
+          <button id="tab-register" class="tab" type="button" data-tab="register">Student Register</button>
+        </div>
+
+        <form id="login-form" class="form-stack">
+          <label>
+            Username
+            <input id="login-username" type="text" required autocomplete="username" placeholder="e.g. aarav.s or admin" />
+          </label>
+          <label>
+            Password
+            <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter password" />
+          </label>
+          <button class="btn btn-primary" type="submit">Sign In</button>
+        </form>
+
+        <form id="register-form" class="form-stack hidden">
+          <label>
+            Full Name
+            <input id="reg-name" type="text" required placeholder="e.g. Rohan Patil" />
+          </label>
+          <label>
+            Roll No. / PRN
+            <input id="reg-roll" type="text" required placeholder="e.g. FE-A-42" />
+          </label>
+          <label>
+            Username
+            <input id="reg-username" type="text" required autocomplete="username" placeholder="Choose a username" />
+          </label>
+          <label>
+            Password
+            <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="Min 4 characters" />
+          </label>
+          <button class="btn btn-primary" type="submit">Create Student Account</button>
+        </form>
+      </div>
+
+      <aside class="card demo-card">
+        <h2>Seeded Accounts (Role-Enforced)</h2>
+        <p class="muted">Authentication is enforced for every role. Use these accounts or register a new student:</p>
+        <ul class="cred-list">
+          <li><strong>Student:</strong> <code>aarav.s</code> / <code>stud123</code></li>
+          <li><strong>Student 2:</strong> <code>sneha.k</code> / <code>stud123</code></li>
+          <li><strong>Admin:</strong> <code>admin</code> / <code>admin123</code></li>
+          <li><strong>Maintenance Dept:</strong> <code>dept.maint</code> / <code>dept123</code></li>
+          <li><strong>Library Dept:</strong> <code>dept.lib</code> / <code>dept123</code></li>
+          <li><strong>Laboratory Dept:</strong> <code>dept.lab</code> / <code>dept123</code></li>
+          <li><strong>Academic &amp; Admin Dept:</strong> <code>dept.acad</code> / <code>dept123</code></li>
+        </ul>
+      </aside>
+    </section>
+
+    <!-- Student View -->
+    <section id="student-view" class="hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Submit New Complaint</h2>
+          <form id="complaint-form" class="form-stack">
+            <label>
+              Title
+              <input id="cmp-title" type="text" required maxlength="120" placeholder="e.g. Classroom fan not working" />
+            </label>
+            <div class="row-2">
+              <label>
+                Category
+                <select id="cmp-category" required></select>
+              </label>
+              <label>
+                Priority
+                <select id="cmp-priority" required>
+                  <option value="High">High (Safety / Urgent)</option>
+                  <option value="Medium" selected>Medium (Equipment / Water)</option>
+                  <option value="Low">Low (Suggestion / General)</option>
+                </select>
+              </label>
+            </div>
+            <p class="route-hint">Auto-routed Department: <strong id="cmp-route-preview">Maintenance</strong></p>
+            <label>
+              Description
+              <textarea id="cmp-desc" rows="3" required placeholder="Describe the issue and exact room/location..."></textarea>
+            </label>
+            <label>
+              Photo Attachment (Optional)
+              <input id="cmp-photo" type="file" accept="image/*" />
+            </label>
+            <div id="cmp-photo-preview-wrap" class="photo-preview hidden">
+              <img id="cmp-photo-preview" alt="Attachment preview" />
+              <button id="cmp-photo-clear" class="btn btn-secondary btn-sm" type="button">Remove</button>
+            </div>
+            <label class="checkbox-row">
+              <input id="cmp-anonymous" type="checkbox" />
+              <span>Submit anonymously (identity hidden from department staff)</span>
+            </label>
+            <button class="btn btn-primary" type="submit">Submit Complaint</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Track Complaint by ID</h2>
+          <form id="track-form" class="inline-form">
+            <input id="track-id-input" type="text" placeholder="Enter ID e.g. CMP001" required />
+            <button class="btn btn-primary" type="submit">Track</button>
+          </form>
+          <div id="track-result" class="track-result">
+            <p class="muted">Enter a complaint ID (such as <code>CMP001</code>) to check live status, assigned department, and remarks.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card section-gap">
+        <div class="section-head">
+          <h2>My Submitted Complaints</h2>
+          <div class="filters">
+            <select id="student-filter-status">
+              <option value="">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div id="student-complaints-list" class="complaint-list"></div>
+      </div>
+    </section>
+
+    <!-- Admin View -->
+    <section id="admin-view" class="hidden">
+      <div class="stats-grid" id="admin-stats"></div>
+
+      <div class="card section-gap">
+        <div class="section-head">
+          <h2>All Campus Complaints</h2>
+          <div class="filters">
+            <input id="admin-search" type="search" placeholder="Search ID or title..." />
+            <select id="admin-filter-dept">
+              <option value="">All Departments</option>
+            </select>
+            <select id="admin-filter-priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="admin-filter-status">
+              <option value="">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div id="admin-complaints-list" class="complaint-list"></div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <h2>Manage Categories &amp; Routing</h2>
+          <form id="category-form" class="inline-form">
+            <input id="new-cat-name" type="text" required placeholder="Category name (e.g. Hostel / Canteen)" />
+            <select id="new-cat-dept" required></select>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+          <ul id="category-list" class="simple-list"></ul>
+        </div>
+
+        <div class="card">
+          <h2>Department Summary Report</h2>
+          <div id="admin-report-table"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Department View -->
+    <section id="dept-view" class="hidden">
+      <div class="stats-grid" id="dept-stats"></div>
+      <div class="card section-gap">
+        <div class="section-head">
+          <h2 id="dept-heading">Assigned Complaints</h2>
+          <div class="filters">
+            <input id="dept-search" type="search" placeholder="Search ID or title..." />
+            <select id="dept-filter-priority">
+              <option value="">All Priorities</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+            </select>
+            <select id="dept-filter-status">
+              <option value="">All Statuses</option>
+              <option value="Submitted">Submitted</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+            </select>
+          </div>
+        </div>
+        <div id="dept-complaints-list" class="complaint-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>PBL Project:</strong> Anuja Jagtap, Ayush Kallawar, Avadhut Kadam, Janhvi Kshirsagar &bull; Guided by Prof. Manjusha (Dept. of Basic Engineering Science) &bull; ICEM, Parandwadi</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

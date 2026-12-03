@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SCMS Verification Runner</title>
+</head>
+<body>
+  <pre id="test-output">Running...</pre>
+  <script src="app.js"></script>
+  <script src="test.js"></script>
+  <script>
+    try {
+      document.getElementById('test-output').textContent = window.runSCMSTests();
+    } catch (err) {
+      document.getElementById('test-output').textContent = 'FAIL: ' + err.message;
+    }
+  </script>
+</body>
+</html>
